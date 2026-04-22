@@ -1,6 +1,5 @@
 package com.example.main.repositories
 
-import android.content.Context
 import com.example.main.statemgmt.DiscoveredDevice
 import com.example.main.statemgmt.Esp32Command
 import com.juul.kable.*
@@ -14,7 +13,7 @@ import kotlinx.serialization.json.Json
  * The BleRepository handles Bluetooth Low Energy communication using the Kable library.
  */
 @OptIn(ExperimentalUuidApi::class)
-class BleRepository(private val context: Context) {
+class BleRepository {
 
     private val serviceUuid = Uuid.parse("0000ffe0-0000-1000-8000-00805f9b34fb")
     private val characteristicUuid = Uuid.parse("0000ffe1-0000-1000-8000-00805f9b34fb")

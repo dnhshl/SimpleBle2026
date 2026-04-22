@@ -22,7 +22,7 @@ import kotlinx.serialization.json.Json
 class AppViewModel(application: Application, private val savedStateHandle: SavedStateHandle) : AndroidViewModel(application) {
 
     private val dataStoreManager = DataStoreManager(application)
-    private val bleRepository = BleRepository(application)
+    private val bleRepository = BleRepository()
 
     // --- 1. UI STATE (Memory only) ---
     private val _uiState = MutableStateFlow(UiState())

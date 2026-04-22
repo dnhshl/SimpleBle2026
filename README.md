@@ -48,6 +48,13 @@ The app uses the **Juul Labs Kable** library. It simplifies the complex Android 
 *   **Services & Characteristics**: Defined in `BleRepository.kt` to match the ESP32 firmware.
 *   **Notifications**: The app subscribes to characteristic notifications to receive asynchronous updates.
 
+### 🔄 The Auto-Connect Logic (Reactive Programming)
+The app uses a **reactive** approach to handle automatic connections. Instead of checking manually, it "listens" to multiple sources of truth at once using the `combine` operator.
+
+*   **How it works**: The ViewModel watches three streams: the user's settings, the scanner's findings, and the current connection state.
+*   **The "Brain"**: If Auto-Connect is enabled and the app is disconnected, it looks for the "Last Used Device" in the list of nearby peripherals.
+*   **Discovery**: If the device is found, it connects. If not, it triggers the scanner automatically. This teaches students how to link persistent preferences with real-time hardware data.
+
 ---
 
 ## 🛠️ Your Tasks
