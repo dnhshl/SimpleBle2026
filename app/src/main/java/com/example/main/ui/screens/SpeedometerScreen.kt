@@ -3,8 +3,7 @@ package com.example.main.ui.screens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,41 +16,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.main.statemgmt.AppViewModel
+import com.example.main.statemgmt.ConnectionState
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The Speedometer Screen.
- * 
- * Instead of a library, we use a custom Canvas approach here. 
- * Why? Because it helps you understand how drawing works in Compose, 
- * which is a fundamental skill for custom UI components.
+ * The Speedometer Screen now displays the ESP32's Potentiometer value.
+ * ADC range on ESP32 is 0 - 4095.
  */
 @Composable
 fun SpeedometerScreen(viewModel: AppViewModel) {
     val uiState by viewModel.uiState.collectAsState()
-    val puls = uiState.lastReceivedData?.puls ?: 0
+    val sensorValue = uiState.lastReceivedData?.potiArray?.lastOrNull() ?: 0
     
-    // LaunchedEffect starts polling when this screen is shown.
-    // By using "Unit" as the key, it runs only once when entering the screen.
-    LaunchedEffect(Unit) {
-        viewModel.startPolling(intervalMs = 1000)
-    }
-    
-    // DisposableEffect ensures we stop the background work when leaving.
-    DisposableEffect(Unit) {
-        onDispose {
-            viewModel.stopPolling()
-        }
-    }
-
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Current Heart Rate",
+            text = "ESP32 Sensor Value",
             style = MaterialTheme.typography.headlineSmall
         )
         
@@ -62,18 +46,26 @@ fun SpeedometerScreen(viewModel: AppViewModel) {
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(300.dp)
         ) {
-            SpeedometerView(value = puls.toFloat(), min = 40f, max = 180f)
+            SpeedometerView(value = sensorValue.toFloat(), min = 0f, max = 4095f)
             
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "$puls",
+                    text = "$sensorValue",
                     style = MaterialTheme.typography.displayLarge.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 64.sp
+                        fontSize = 48.sp
                     )
                 )
-                Text(text = "BPM", style = MaterialTheme.typography.labelLarge)
+                Text(text = "Raw ADC (0-4095)", style = MaterialTheme.typography.labelLarge)
             }
+        }
+
+        if (uiState.connectionState != ConnectionState.Connected) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                "Not connected to ESP32",
+                color = MaterialTheme.colorScheme.error
+            )
         }
     }
 }

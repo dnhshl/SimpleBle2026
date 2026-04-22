@@ -53,4 +53,8 @@ class DataStoreManager(private val context: Context) {
             preferences[jsonKey] = Json.encodeToString(updated)
         }
     }
+
+    suspend fun saveLastDeviceAddress(address: String) {
+        updatePersistantState { it.copy(lastUsedDeviceAddress = address) }
+    }
 }

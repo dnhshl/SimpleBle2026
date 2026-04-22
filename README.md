@@ -1,86 +1,80 @@
-# 🏃 SimpleFitness Educational App
+# 📶 SimpleBle2026 Educational App
 
-Welcome to the **SimpleFitness** project! Building upon your experience with the **SimpleSensor** app, this project takes the next big step: **Networking** and **Advanced Data Visualization**.
+Welcome to the **SimpleBle2026** project! This app focuses on **Bluetooth Low Energy (BLE)** communication between an Android device and an ESP32 microcontroller. 
 
-Instead of reading local hardware sensors, this app communicates with a remote server to fetch "Live" fitness data and displays it in a professional-grade scrollable graph.
+Instead of reading local sensors or fetching data via HTTP, this app uses the **Kable** library to scan for, connect to, and interact with a BLE peripheral in real-time.
 
 ## 🎓 The "Discovery" Approach
 We continue our **"Reverse Engineering"** approach:
-1.  **Explore**: Run the app and watch the pulse graph update in real-time as data comes in from the cloud.
-2.  **Understand**: Trace the path from a JSON string on the internet, through the **Ktor** client, into a Kotlin data class, and finally onto the **Vico** chart.
-3.  **Modify**: Your goal is to customize the dashboard, handle new data fields, and tune the graphing behavior.
+1.  **Explore**: Run the app, grant permissions, and scan for your ESP32. Connect and watch the potentiometer values update in the speedometer.
+2.  **Understand**: Trace the data from the ESP32's JSON notifications, through the `BleRepository`, into the `AppViewModel`, and finally onto the UI.
+3.  **Modify**: Your goal is to customize the command logic, handle new data fields, and tune the BLE interaction.
 
 ---
 
-## 🏗️ Architecture: The Web Pipeline
-We follow the same 3-layer architecture, but the "source" has changed from hardware to the web:
+## 🏗️ Architecture: The BLE Pipeline
+We follow a robust 3-layer architecture tailored for reactive BLE communication:
 
 ### 1. The Repository (The "Gateway")
-*   **Location**: `com.example.main.repositories.HttpRepository`
-*   **Purpose**: This layer manages the internet connection.
+*   **Location**: `com.example.main.repositories.BleRepository`
+*   **Purpose**: Manages the BLE lifecycle (Scanning, Connecting, Notifying).
 *   **Concepts**: 
-    *   **Ktor**: An asynchronous HTTP client for Android.
-    *   **JSON Serialization**: Using `kotlinx-serialization` to automatically turn a JSON string (like `{"puls": 80, ...}`) into a `FitnessData` object.
+    *   **Kable**: A Kotlin Multiplatform library for BLE.
+    *   **Scanner**: Configured with filters to find specifically the ESP32 via its Service UUID.
+    *   **Peripheral**: Represents the connected device and provides Flows for notifications.
 
 ### 2. The ViewModel (The "Orchestrator")
 *   **Location**: `com.example.main.statemgmt.AppViewModel`
-*   **Purpose**: Handles the **Polling Logic**.
-*   **Concept**: It uses a "Pulse" timer to fetch new data every 2 seconds and maintains a `fitnessHistory` list that powers the graph.
+*   **Purpose**: Orchestrates the UI state and background tasks.
+*   **Logic**: 
+    *   Manages the `scanJob` and `dataJob`.
+    *   Updates the UI state whenever new JSON data arrives from the ESP32.
+    *   Handles clean disconnection and error reporting (e.g., if Bluetooth is off).
 
 ### 3. The UI (The "Dashboard")
 *   **Location**: `com.example.main.ui.screens`
-*   **Purpose**: Visualizing data using **Jetpack Compose** and **Vico**.
+*   **Purpose**: Interactive control and visualization.
 *   **Key Files**: 
-    *   `HomeScreen.kt`: Shows the raw current values.
-    *   `GraphScreen.kt`: The advanced graphing implementation.
-    *   `Helper.kt`: Contains `TimeHelper` which handles the tricky conversion from UTC "Web Time" to your local Time Zone.
+    *   `HomeScreen.kt`: Handle permissions, device scanning, and connection.
+    *   `SpeedometerScreen.kt`: Real-time visualization of the ESP32 sensor values using a custom Canvas.
+    *   `ConfigScreen.kt`: Send commands (LED status) to the ESP32.
 
 ---
 
 ## 📈 Key Technologies
 
-### 🌐 Ktor & JSON
-The app talks to a REST API. You can see the data structure in `UiState.kt`. Notice how the `@Serializable` annotation tells the compiler how to handle the data.
-
-### 📊 Vico Graphing (v3.0)
-We use the **Vico** library for the line chart.
-*   **Real-time**: The `CartesianChartHost` updates instantly when new data arrives.
-*   **Interaction**: You can pinch to zoom and swipe to scroll through the history.
-*   **Formatting**: Look at the `xAxisValueFormatter` in `GraphScreen.kt` to see how we turn indices into timestamps.
+### 📶 BLE & Kable
+The app uses the **Juul Labs Kable** library. It simplifies the complex Android BLE API into coroutine-friendly `Flow`s.
+*   **Services & Characteristics**: Defined in `BleRepository.kt` to match the ESP32 firmware.
+*   **Notifications**: The app subscribes to characteristic notifications to receive asynchronous updates.
 
 ---
 
 ## 🛠️ Your Tasks
 
-### Task 1: Add the "Fitness" Score
-Currently, the graph only shows the **Pulse**. The API also returns a `fitness` value (a double).
-1.  Modify `GraphScreen.kt` to either show a second line for fitness or switch the current line to display the fitness value instead of pulse.
-2.  Update the Y-axis scale (in `rangeProvider`) to reflect the range of the fitness score.
+### Task 1: Command Customization (PWM Control)
+The app currently sends an `Esp32Command` with basic LED status (High/Low).
+1.  **Android Side**: Modify `ConfigScreen.kt` to add a slider (0-255). Update `Esp32Command` in `UiState.kt` to include a `brightness` field.
+2.  **ESP32 Side**: Update the firmware to parse this new `brightness` key from the incoming JSON. Use `analogWrite()` (or `ledcWrite`) to control the LED intensity via PWM.
 
-### Task 2: UI Styling
-Customize the look of the graph in `GraphScreen.kt`:
-1.  Change the color of the line and the dots to something else (e.g., `Color.Red` or `Color.Green`).
-2.  Change the `CircleShape` of the dots to a `RectangleShape` or something custom.
-
-### Task 3: Polling Control
-1.  Find where the polling interval is defined. Can you make the app update every 5 seconds instead of 2?
-2.  What happens to the graph's auto-scroll behavior when you change the interval?
+### Task 2: Robustness & Error Handling
+Improve the reliability of the communication pipeline.
+1.  **Connection Timeout**: Currently, if a device is unreachable, the app might stay in "Connecting" forever. Add a timeout to the `connect()` call in `BleRepository` or `AppViewModel`.
+2.  **Bluetooth State**: Test what happens if you turn off Bluetooth mid-scan. How does the `try-catch` in `AppViewModel.startScanning()` handle this?
 
 ---
 
 ## 📚 Helpful Resources
-*   **Ktor Documentation**: [Getting started with Ktor on Android](https://ktor.io/docs/http-client-android.html)
-*   **Vico Documentation**: [Vico Graphing Guide](https://guide.vico.patrykandpatrick.com/)
-*   **Kotlin Serialization**: [JSON handling in Kotlin](https://github.com/Kotlin/kotlinx.serialization/blob/master/docs/json.md)
+*   **Kable Documentation**: [Juul Kable GitHub](https://github.com/JuulLabs/kable)
+*   **Android BLE Overview**: [Official Documentation](https://developer.android.com/develop/connectivity/bluetooth/ble/ble-overview)
 
 ---
 
 ## 📁 Project Quick-Link
-*   **Networking**: `HttpRepository.kt` -> Where the web requests happen.
-*   **Logic**: `AppViewModel.kt` -> Where the data is polled and stored.
-*   **Data Structure**: `UiState.kt` -> Where the JSON format is defined.
-*   **Time Logic**: `Helper.kt` -> Where Time Zones are managed.
-*   **UI Layout**: `ui/screens/` -> Where the screens and charts are designed.
+*   **BLE Logic**: `BleRepository.kt` -> Where the Kable magic happens.
+*   **State Management**: `AppViewModel.kt` -> The heart of the application logic.
+*   **Data Models**: `UiState.kt` -> Definitions for ESP32 JSON data and commands.
+*   **UI Components**: `ui/screens/` -> Compose screens for Home, Speedometer, and Config.
 
 ---
 

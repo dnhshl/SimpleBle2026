@@ -15,7 +15,8 @@ lifecycle = "2.8.7"
 datastore = "1.1.2"
 playServicesLocation = "21.3.0"
 ktor = "3.1.1"
-vico = "3.0.3"
+kable = "0.42.0"
+uuid = "0.8.4"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -48,8 +49,8 @@ ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-conte
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
 ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
 
-vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }
-vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
+kable-core = { group = "com.juul.kable", name = "kable-core", version.ref = "kable" }
+uuid = { group = "com.benasher44", name = "uuid", version.ref = "uuid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

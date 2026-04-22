@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
 sealed interface Screen : NavKey {
     @Serializable data object Home : Screen
     @Serializable data object Speedometer : Screen
-    @Serializable data object Graph : Screen
+    @Serializable data object Config : Screen
 }
 
 /**
@@ -36,8 +36,8 @@ val AppScreenConfigs = listOf(
         screen = Screen.Home,
         titleRes = R.string.title_home,
         label = R.string.tab_home,
-        activeIcon = Icons.Filled.Home,
-        inactiveIcon = Icons.Outlined.Home
+        activeIcon = Icons.Filled.Bluetooth,
+        inactiveIcon = Icons.Outlined.Bluetooth
     ),
     ScreenConfig(
         screen = Screen.Speedometer,
@@ -47,11 +47,11 @@ val AppScreenConfigs = listOf(
         inactiveIcon = Icons.Outlined.Speed
     ),
     ScreenConfig(
-        screen = Screen.Graph,
-        titleRes = R.string.title_graph,
-        label = R.string.tab_graph,
-        activeIcon = Icons.Filled.ShowChart,
-        inactiveIcon = Icons.Outlined.ShowChart
+        screen = Screen.Config,
+        titleRes = R.string.title_config,
+        label = R.string.tab_config,
+        activeIcon = Icons.Filled.Settings,
+        inactiveIcon = Icons.Outlined.Settings
     )
 )
 

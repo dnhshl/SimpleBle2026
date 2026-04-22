@@ -11,7 +11,7 @@ configure<ApplicationExtension> {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.simplefitness26"
+        applicationId = "com.example.simpleble2026"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
@@ -72,7 +72,6 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.client.logging)
 
-    // Vico Graphing Library
-    implementation(libs.vico.compose)
-    implementation(libs.vico.compose.m3)
+    implementation(libs.kable.core)
+    implementation(libs.uuid)
 }

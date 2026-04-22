@@ -100,7 +100,7 @@ fun MainAppScreen(viewModel: AppViewModel) {
                     when (screen) {
                         is Screen.Home -> HomeScreen(viewModel)
                         is Screen.Speedometer -> SpeedometerScreen(viewModel)
-                        is Screen.Graph -> GraphScreen(viewModel)
+                        is Screen.Config -> ConfigScreen(viewModel)
                     }
                 }
             }
